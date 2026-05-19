@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Summer Build">
+<meta name="theme-color" content="#0f0f0f">
+<title>Summer Build</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f0f;
+    --bg2: #161616;
+    --bg3: #1e1e1e;
+    --border: #222;
+    --border2: #2a2a2a;
+    --text: #e8e4dc;
+    --text2: #999;
+    --text3: #555;
+    --text4: #444;
+    --green: #1a6b47;
+    --green-light: #7cc9a3;
+    --green-bg: #d4f0e3;
+    --green-dark: #141f19;
+    --green-border: #1a3d2a;
+    --amber: #e8c87a;
+    --amber-dim: #854F0B;
+  }
+  html { background: var(--bg); }
+  body {
+    font-family: 'DM Sans', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 480px;
+    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: 100px;
+    padding-top: env(safe-area-inset-top);
+  }
+  button { font-family: inherit; cursor: pointer; }
+  button:focus { outline: none; }
+  p { margin: 0; }
+
+  /* HEADER */
+  .header { padding: 28px 20px 0; }
+  .header-row { display: flex; align-items: baseline; justify-content: space-between; }
+  .header-date { font-size: 11px; letter-spacing: 0.12em; color: var(--text3); text-transform: uppercase; }
+  .header-title { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -0.02em; margin-top: 4px; }
+  .header-pct { font-size: 32px; font-weight: 700; color: var(--green-bg); letter-spacing: -0.03em; text-align: right; }
+  .header-sub { font-size: 11px; color: var(--text3); text-align: right; }
+  .progress-track { margin-top: 16px; height: 3px; background: var(--bg3); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 2px; background: linear-gradient(90deg, #1a6b47, #5DCAA5); transition: width 0.4s ease; }
+
+  /* TABS */
+  .tabs { display: flex; gap: 4px; margin: 18px 20px 0; background: #1a1a1a; border-radius: 10px; padding: 4px; }
+  .tab-btn {
+    flex: 1; padding: 7px 4px; border: none; border-radius: 7px;
+    font-size: 11px; font-weight: 500; transition: all 0.15s;
+    background: transparent; color: var(--text3);
+  }
+  .tab-btn.active { background: #2a2a2a; color: var(--text); }
+
+  /* HABIT CARDS */
+  .habit-list { padding: 14px 20px 0; }
+  .habit-card {
+    margin-bottom: 8px; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border); background: var(--bg2);
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .habit-card.done { background: var(--green-dark); border-color: var(--green-border); }
+  .habit-card.either-or { border-style: dashed; }
+
+  .habit-row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; }
+  .check-btn {
+    width: 26px; height: 26px; border-radius: 50%; flex-shrink: 0;
+    border: 1.5px solid #333; background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s; font-size: 13px; color: var(--green-bg);
+  }
+  .check-btn.done { background: var(--green); border-color: var(--green); }
+
+  .habit-meta { flex: 1; min-width: 0; }
+  .habit-tags { display: flex; align-items: center; gap: 6px; margin-bottom: 3px; }
+  .time-pill {
+    font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 20px;
+    letter-spacing: 0.03em;
+  }
+  .anchor-label { font-size: 10px; color: var(--green); letter-spacing: 0.04em; }
+  .either-label { font-size: 10px; color: #6b8fba; letter-spacing: 0.04em; }
+  .habit-title {
+    font-size: 14px; font-weight: 500; color: var(--text);
+    transition: color 0.2s, text-decoration 0.2s;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .habit-title.done { color: var(--text3); text-decoration: line-through; }
+
+  .expand-btn {
+    background: none; border: none; color: var(--text4);
+    font-size: 16px; padding: 4px; transition: transform 0.2s;
+    flex-shrink: 0;
+  }
+  .expand-btn.open { transform: rotate(180deg); }
+
+  .habit-detail {
+    padding: 0 14px 14px; border-top: 1px solid var(--border);
+  }
+  .detail-inner { padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .detail-label {
+    font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .detail-text { font-size: 13px; line-height: 1.6; }
+
+  /* EITHER-OR PICKER */
+  .either-or-group { margin-bottom: 8px; }
+  .either-or-label {
+    font-size: 10px; letter-spacing: 0.1em; color: var(--text4); text-transform: uppercase;
+    padding: 8px 20px 4px;
+  }
+
+  /* STREAKS TAB */
+  .streak-list { padding: 14px 20px 0; }
+  .streak-card {
+    margin-bottom: 10px; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 12px 14px;
+  }
+  .streak-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .streak-name { font-size: 13px; font-weight: 500; color: var(--text); }
+  .streak-num { font-size: 20px; font-weight: 700; text-align: right; }
+  .streak-sub { font-size: 10px; color: var(--text4); }
+  .week-grid { display: flex; gap: 5px; }
+  .week-day { flex: 1; text-align: center; }
+  .day-label { font-size: 10px; color: var(--text4); margin-bottom: 4px; }
+  .day-block {
+    height: 28px; border-radius: 6px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    transition: all 0.2s;
+  }
+  .day-block.done { background: var(--green); border-color: #2a9e6a; }
+
+  /* TOUGH TAB */
+  .tough-list { padding: 14px 20px 0; }
+  .section-label {
+    font-size: 11px; color: var(--text4); letter-spacing: 0.08em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .identity-cards { margin-bottom: 20px; }
+  .identity-card {
+    margin-bottom: 8px; padding: 14px 16px;
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; border-left: 3px solid var(--green);
+  }
+  .identity-text { font-size: 14px; color: #c8d9c8; line-height: 1.6; font-style: italic; }
+
+  .tough-card {
+    margin-bottom: 8px; background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; overflow: hidden;
+  }
+  .tough-trigger {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 12px 14px; background: none; border: none; text-align: left;
+    gap: 10px;
+  }
+  .tough-trigger-left { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; }
+  .tough-chevron { color: var(--text4); font-size: 16px; transition: transform 0.2s; flex-shrink: 0; }
+  .tough-chevron.open { transform: rotate(180deg); }
+
+  .tough-detail { padding: 0 14px 14px; }
+  .tough-inner { border-top: 1px solid var(--border); padding-top: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+  .cue-block { border-radius: 10px; padding: 12px 14px; }
+  .cue-num { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 5px; }
+  .cue-heading { font-size: 12px; font-weight: 600; margin-bottom: 4px; }
+  .cue-body { font-size: 13px; line-height: 1.65; }
+
+  /* fade-up animation */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { animation: fadeUp 0.28s ease both; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-row">
+    <div>
+      <p class="header-date" id="today-date"></p>
+      <p class="header-title">Summer build</p>
+    </div>
+    <div>
+      <p class="header-pct" id="pct-display">0%</p>
+      <p class="header-sub" id="count-display">0/0 today</p>
+    </div>
+  </div>
+  <div class="progress-track">
+    <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="switchTab('today')">Today</button>
+  <button class="tab-btn" onclick="switchTab('streaks')">Streaks</button>
+  <button class="tab-btn" onclick="switchTab('tough')">When it's tough</button>
+</div>
+
+<div id="tab-today"></div>
+<div id="tab-streaks" style="display:none"></div>
+<div id="tab-tough" style="display:none"></div>
+
+<script>
+const HABITS = [
+  {
+    id: "workout", time: "Morning", timeColor: "#1a6b47", timeBg: "#1a3d2a",
+    title: "Workout", anchor: true,
+    approach: "Your identity cue. Everything else stacks on top of this.",
+    reward: "Your body is already trained for this. The resistance is in the decision, not the doing.",
+    loop: {
+      cue: { heading: "The cue", body: "Alarm goes off. You're already in the routine. Your body knows this comes first — it's been doing it for weeks." },
+      craving: { heading: "The craving", body: "You want to feel like the person who showed up. Not the workout itself — the identity of starting your day on your terms." },
+      response: { heading: "The response", body: "Put on your shoes before you think about it. That's the two-minute rule. Shoes on = workout happening. Nothing else is required yet." },
+      reward: { heading: "The reward", body: "Post-workout clarity. Everything after this feels more decided. You've already won something before the day has asked anything of you." }
+    }
+  },
+  {
+    id: "meditation", time: "Stack #1", timeColor: "#185FA5", timeBg: "#0c2d4a",
+    title: "Shower → Meditation", anchor: false,
+    approach: "After the shower ends, sit. The shower is the cue — no alarm, no decision.",
+    reward: "A calm head before the day hits. Costs nothing, pays forward all morning.",
+    loop: {
+      cue: { heading: "The cue", body: "The shower ends. Water off = sit down. You don't decide to meditate — the shower decides for you." },
+      craving: { heading: "The craving", body: "You want to feel settled before the day starts pulling at you. Ten minutes of nothing is the most underrated prep you can do." },
+      response: { heading: "The response", body: "Sit. Ten breaths minimum. Not ten minutes — ten breaths. If more comes naturally, let it. The habit is sitting, not duration." },
+      reward: { heading: "The reward", body: "You'll notice it in how CAD goes. The sessions after meditation are cleaner, less frustrated. It's not placebo — focus compounds." }
+    }
+  },
+  {
+    id: "cad", time: "Late morning", timeColor: "#534AB7", timeBg: "#2a2660",
+    title: "CAD — Fusion 360", anchor: false,
+    approach: "After meditation, open Fusion 360 before anything else. One sub-assembly = a complete session.",
+    reward: "Watch a part appear on screen that didn't exist before. That's a real thing you made.",
+    loop: {
+      cue: { heading: "The cue", body: "Meditation ends. Laptop opens. Fusion 360 is the first tab — not email, not YouTube. The software open on the screen is the cue." },
+      craving: { heading: "The craving", body: "You want to feel competent. Every session you finish makes the internship feel closer and more real — your connections are waiting on this skill." },
+      response: { heading: "The response", body: "Just open it. Don't decide what to model yet. Just open Fusion 360 and look at yesterday's work. The session starts itself from there almost every time." },
+      reward: { heading: "The reward", body: "A part on screen that wasn't there before. Each sub-assembly is a portfolio piece accumulating quietly. The skill compounds — you'll feel it shift in a few weeks." }
+    }
+  },
+  {
+    id: "shop", time: "Midday", timeColor: "#854F0B", timeBg: "#3d2706",
+    title: "Mechanic shop / lunch", anchor: false,
+    approach: "No studying. Notice tolerances, fits, how things assemble. This is fieldwork.",
+    reward: "Every scooter you touch is a GD&T lesson you didn't have to sit down for.",
+    loop: {
+      cue: { heading: "The cue", body: "You walk into the shop. The smell of oil and metal. You're in a different mode here — hands-on, not screen-on." },
+      craving: { heading: "The craving", body: "You want things to make sense. The shop turns abstract tolerances into real fits and clearances you can feel in your hands." },
+      response: { heading: "The response", body: "Work. Notice. Pick up a part and ask yourself: what's the fit here? What would happen if this was 0.5mm looser? You're doing GD&T without the worksheet." },
+      reward: { heading: "The reward", body: "The afternoon GD&T session will feel different — you'll have a physical reference for every symbol you read. Theory lands when you've touched the thing." }
+    }
+  },
+  {
+    id: "finance", time: "2–4pm dip", timeColor: "#5a5855", timeBg: "#252320",
+    title: "Finance course (30 min)", anchor: false,
+    approach: "Video lectures only. No problem sets. Let it wash over you — low friction on purpose.",
+    reward: "Progress bar moves while you're half-zoned. You're halfway through — it will finish.",
+    loop: {
+      cue: { heading: "The cue", body: "Lunch is done. Energy is dipping. This is the deliberately easy slot — your brain doesn't need to be sharp for a lecture video." },
+      craving: { heading: "The craving", body: "You want the course to be over. You're halfway there. Each video is a step you're not going to have to take later." },
+      response: { heading: "The response", body: "Press play. That's the whole action. Don't take notes, don't pause and review — just watch. Passive absorption during the dip is still absorption." },
+      reward: { heading: "The reward", body: "The progress bar moves. The course gets shorter. The IB bootcamp will make more sense because of what's quietly loading in the background here." }
+    }
+  },
+  {
+    id: "gdt", time: "Late afternoon", timeColor: "#993C1D", timeBg: "#3d1a0c",
+    title: "GD&T — one symbol", anchor: false, eitherOr: true, eitherOrGroup: "afternoon",
+    approach: "One symbol. Find it on something you touched at the shop. That's the whole session.",
+    reward: "The mechanic shop made this tangible. Most people learn GD&T from diagrams. You're learning from parts.",
+    loop: {
+      cue: { heading: "The cue", body: "Energy is coming back. You have the shop visit fresh in your head. Open your GD&T reference to one symbol — just one." },
+      craving: { heading: "The craving", body: "You want the symbols to stop feeling abstract. Each one you link to a real part you handled becomes permanent — you'll never forget it." },
+      response: { heading: "The response", body: "Read the symbol definition. Then ask: did I see this today? Where? What would go wrong if it wasn't held? Twenty minutes, one answer. That's it." },
+      reward: { heading: "The reward", body: "One more symbol that lives in your hands, not just your head. In two months you'll have a library of these. That's what makes you different in the internship." }
+    }
+  },
+  {
+    id: "bootcamp", time: "Late afternoon", timeColor: "#185FA5", timeBg: "#0c2d4a",
+    title: "Grippers / IB bootcamp", anchor: false, eitherOr: true, eitherOrGroup: "afternoon",
+    approach: "Not studying — absorbing. Podcasts, articles, videos count. Build context without effort.",
+    reward: "Your internship story gets richer in the background while you wind down.",
+    loop: {
+      cue: { heading: "The cue", body: "Afternoon slot. You've picked bootcamp today instead of GD&T. Open the bootcamp material — or just a relevant podcast or video if that's all you have energy for." },
+      craving: { heading: "The craving", body: "You want to feel prepared. The bootcamp and grippers work is building the narrative you'll walk into the internship with. Every session adds a layer." },
+      response: { heading: "The response", body: "Watch one module, or read one article. If you're tired, audio counts. The bar is low on purpose — showing up matters more than intensity here." },
+      reward: { heading: "The reward", body: "You're building context that makes everything else sharper. The connections you have are waiting for you to walk in ready — this is that prep." }
+    }
+  },
+  {
+    id: "planning", time: "Before bed", timeColor: "#1a6b47", timeBg: "#1a3d2a",
+    title: "Evening planning list", anchor: true,
+    approach: "Write tomorrow's habits as trigger cues. 'After meditation I will…' not '9am I will…'",
+    reward: "Tomorrow is already decided. Your brain can actually rest tonight.",
+    loop: {
+      cue: { heading: "The cue", body: "Getting into bed, or sitting down at the end of the day. The day is winding down. This is the last active thing you do." },
+      craving: { heading: "The craving", body: "You want tomorrow to feel easy. This is where that happens — not in the morning. Every decision you make now is one you won't have to make when you're groggy." },
+      response: { heading: "The response", body: "Write each habit with its trigger: 'After X, I will Y.' Not times. Triggers. Then put the list somewhere you'll see it first thing — phone lock screen, desk, mirror." },
+      reward: { heading: "The reward", body: "Zero decisions tomorrow morning. Your brain wakes up and just follows. This one habit is load-bearing for everything else in the system." }
+    }
+  }
+];
+
+const IDENTITIES = [
+  "I design things that work in the real world.",
+  "I understand both how money moves and how parts fit together.",
+  "My connections are ready. I'm building the skill that unlocks them.",
+  "Every part I model is a step. The steps are already working."
+];
+
+const DAY_NAMES = ["S","M","T","W","T","F","S"];
+
+function getTodayKey() {
+  return new Date().toISOString().split("T")[0];
+}
+
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem("sb_history") || "{}"); }
+  catch { return {}; }
+}
+
+function saveHistory(h) {
+  try { localStorage.setItem("sb_history", JSON.stringify(h)); }
+  catch {}
+}
+
+let history = loadHistory();
+let expandedHabit = null;
+let expandedTough = null;
+let activeTab = "today";
+
+function toggle(habitId) {
+  const today = getTodayKey();
+  if (!history[today]) history[today] = {};
+  history[today][habitId] = !history[today][habitId];
+  saveHistory(history);
+  renderAll();
+}
+
+function toggleExpand(habitId) {
+  expandedHabit = expandedHabit === habitId ? null : habitId;
+  renderToday();
+}
+
+function toggleTough(habitId) {
+  expandedTough = expandedTough === habitId ? null : habitId;
+  renderTough();
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach((b, i) => {
+    const tabs = ["today","streaks","tough"];
+    b.classList.toggle("active", tabs[i] === tab);
+  });
+  document.getElementById("tab-today").style.display = tab === "today" ? "" : "none";
+  document.getElementById("tab-streaks").style.display = tab === "streaks" ? "" : "none";
+  document.getElementById("tab-tough").style.display = tab === "tough" ? "" : "none";
+}
+
+function getStreak(habitId) {
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().split("T")[0];
+    if (history[key]?.[habitId]) streak++;
+    else break;
+  }
+  return streak;
+}
+
+function getLast7(habitId) {
+  const days = [];
+  const today = new Date();
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const key = d.toISOString().split("T")[0];
+    days.push({ key, done: !!history[key]?.[habitId], dayIdx: d.getDay() });
+  }
+  return days;
+}
+
+function updateHeader() {
+  const today = getTodayKey();
+  const todayDone = history[today] || {};
+  const total = HABITS.length;
+  const done = HABITS.filter(h => todayDone[h.id]).length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById("today-date").textContent =
+    new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+  document.getElementById("pct-display").textContent = pct + "%";
+  document.getElementById("count-display").textContent = `${done}/${total} today`;
+  document.getElementById("progress-fill").style.width = pct + "%";
+}
+
+function renderToday() {
+  const today = getTodayKey();
+  const todayDone = history[today] || {};
+  const el = document.getElementById("tab-today");
+
+  // Separate either-or group from regular habits
+  const regularHabits = HABITS.filter(h => !h.eitherOr);
+  const eitherOrHabits = HABITS.filter(h => h.eitherOr);
+
+  let html = '<div class="habit-list">';
+
+  // Render regular habits up to where either-or slot goes (after finance, before planning)
+  const beforeEither = regularHabits.filter(h => ["workout","meditation","cad","shop","finance"].includes(h.id));
+  const afterEither = regularHabits.filter(h => ["planning"].includes(h.id));
+
+  function renderCard(h, idx) {
+    const done = !!todayDone[h.id];
+    const open = expandedHabit === h.id;
+    return `
+    <div class="habit-card ${done ? "done" : ""} ${h.eitherOr ? "either-or" : ""} fade-up" style="animation-delay:${idx*0.04}s">
+      <div class="habit-row">
+        <button class="check-btn ${done ? "done" : ""}" onclick="toggle('${h.id}')" aria-label="Mark ${h.title} done">
+          ${done ? "✓" : ""}
+        </button>
+        <div class="habit-meta" onclick="toggleExpand('${h.id}')" style="cursor:pointer">
+          <div class="habit-tags">
+            <span class="time-pill" style="background:${h.timeBg};color:${h.timeColor};">${h.time}</span>
+            ${h.anchor ? '<span class="anchor-label">anchor</span>' : ""}
+            ${h.eitherOr ? '<span class="either-label">pick one</span>' : ""}
+          </div>
+          <p class="habit-title ${done ? "done" : ""}">${h.title}</p>
+        </div>
+        <button class="expand-btn ${open ? "open" : ""}" onclick="toggleExpand('${h.id}')" aria-label="Expand">⌄</button>
+      </div>
+      ${open ? `
+      <div class="habit-detail">
+        <div class="detail-inner">
+          <div>
+            <p class="detail-label" style="color:var(--text4)">approach</p>
+            <p class="detail-text" style="color:var(--text2)">${h.approach}</p>
+          </div>
+          <div>
+            <p class="detail-label" style="color:var(--green)">reward</p>
+            <p class="detail-text" style="color:var(--green-light)">${h.reward}</p>
+          </div>
+        </div>
+      </div>` : ""}
+    </div>`;
+  }
+
+  beforeEither.forEach((h, i) => { html += renderCard(h, i); });
+
+  // Either-or section
+  html += `<p class="either-or-label">— afternoon slot, pick one —</p>`;
+  eitherOrHabits.forEach((h, i) => { html += renderCard(h, beforeEither.length + i); });
+
+  afterEither.forEach((h, i) => { html += renderCard(h, beforeEither.length + eitherOrHabits.length + i); });
+
+  html += "</div>";
+  el.innerHTML = html;
+}
+
+function renderStreaks() {
+  const el = document.getElementById("tab-streaks");
+  let html = '<div class="streak-list"><p class="section-label">Last 7 days</p>';
+
+  HABITS.forEach(h => {
+    const streak = getStreak(h.id);
+    const last7 = getLast7(h.id);
+    html += `
+    <div class="streak-card">
+      <div class="streak-header">
+        <p class="streak-name">${h.title}</p>
+        <div>
+          <p class="streak-num" style="color:${streak > 0 ? "var(--green-light)" : "var(--text4)"}">${streak}</p>
+          <p class="streak-sub">day streak</p>
+        </div>
+      </div>
+      <div class="week-grid">
+        ${last7.map(d => `
+          <div class="week-day">
+            <p class="day-label">${DAY_NAMES[d.dayIdx]}</p>
+            <div class="day-block ${d.done ? "done" : ""}"></div>
+          </div>`).join("")}
+      </div>
+    </div>`;
+  });
+
+  html += "</div>";
+  el.innerHTML = html;
+}
+
+function renderTough() {
+  const el = document.getElementById("tab-tough");
+  const LOOP_COLORS = [
+    { bg: "#1a1a2e", label: "#7b7fc4", heading: "#b0b3e8", body: "#8a8dc8", num: "01 — cue" },
+    { bg: "#1e1a2e", label: "#9b7fc4", heading: "#c8b0e8", body: "#a88ac8", num: "02 — craving" },
+    { bg: "#1a2a1e", label: "#4a9b6a", heading: "#90d4a8", body: "#70b888", num: "03 — response" },
+    { bg: "#2a1e14", label: "#9b6a2a", heading: "#d4a870", body: "#b88850", num: "04 — reward" }
+  ];
+  const loopKeys = ["cue","craving","response","reward"];
+
+  let html = '<div class="tough-list">';
+  html += '<p class="section-label">who you are</p>';
+  html += '<div class="identity-cards">';
+  IDENTITIES.forEach(id => {
+    html += `<div class="identity-card"><p class="identity-text">"${id}"</p></div>`;
+  });
+  html += '</div>';
+
+  html += '<p class="section-label">when a habit feels hard</p>';
+
+  HABITS.forEach(h => {
+    const open = expandedTough === h.id;
+    html += `
+    <div class="tough-card">
+      <button class="tough-trigger" onclick="toggleTough('${h.id}')">
+        <div class="tough-trigger-left">
+          <span class="time-pill" style="background:${h.timeBg};color:${h.timeColor};flex-shrink:0">${h.time}</span>
+          <span style="font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${h.title}</span>
+        </div>
+        <span class="tough-chevron ${open ? "open" : ""}">⌄</span>
+      </button>
+      ${open ? `
+      <div class="tough-detail">
+        <div class="tough-inner">
+          ${loopKeys.map((key, i) => {
+            const c = LOOP_COLORS[i];
+            const block = h.loop[key];
+            return `
+            <div class="cue-block" style="background:${c.bg}">
+              <p class="cue-num" style="color:${c.label}">${c.num}</p>
+              <p class="cue-heading" style="color:${c.heading}">${block.heading}</p>
+              <p class="cue-body" style="color:${c.body}">${block.body}</p>
+            </div>`;
+          }).join("")}
+        </div>
+      </div>` : ""}
+    </div>`;
+  });
+
+  html += "</div>";
+  el.innerHTML = html;
+}
+
+function renderAll() {
+  updateHeader();
+  renderToday();
+  renderStreaks();
+  renderTough();
+}
+
+renderAll();
+</script>
+</body>
+</html>
